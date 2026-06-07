@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Replit Prompt Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0c0d0f;
+    --surface: #141518;
+    --surface2: #1c1e23;
+    --border: #2a2d35;
+    --border2: #363a45;
+    --accent: #56cfb2;
+    --accent2: #3ba891;
+    --amber: #f0b84a;
+    --text: #e8eaf0;
+    --muted: #7a7f8e;
+    --subtle: #3e4250;
+    --danger: #f06a6a;
+    --mono: 'DM Mono', monospace;
+    --display: 'Syne', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    min-height: 100vh;
+    padding: 32px 24px;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  header {
+    margin-bottom: 36px;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 3px 8px;
+    border-radius: 3px;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 540px;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .panel-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .panel-label::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  textarea, input, select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 12px 14px;
+    resize: none;
+    outline: none;
+    transition: border-color 0.15s;
+    line-height: 1.6;
+  }
+
+  textarea:focus, input:focus, select:focus {
+    border-color: var(--accent);
+  }
+
+  textarea::placeholder, input::placeholder {
+    color: var(--subtle);
+  }
+
+  select option {
+    background: var(--surface2);
+  }
+
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .grid3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+
+  .field-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  button {
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 13px;
+    border-radius: 6px;
+    border: none;
+    transition: all 0.15s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0c0d0f;
+    padding: 14px 28px;
+    font-weight: 500;
+    width: 100%;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-primary:hover:not(:disabled) { background: var(--accent2); }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-copy {
+    background: var(--surface2);
+    color: var(--accent);
+    border: 1px solid var(--border);
+    padding: 8px 16px;
+    font-size: 12px;
+  }
+
+  .btn-copy:hover { border-color: var(--accent); background: #1e2926; }
+
+  .btn-replit {
+    background: var(--amber);
+    color: #0c0d0f;
+    padding: 12px 20px;
+    font-weight: 500;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: background 0.15s;
+  }
+
+  .btn-replit:hover { background: #e0a93a; }
+
+  .output-area {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    min-height: 120px;
+    position: relative;
+  }
+
+  .output-placeholder {
+    color: var(--subtle);
+    font-style: italic;
+  }
+
+  .output-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 10px 0;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+
+  .dot.thinking {
+    background: var(--amber);
+    animation: pulse 0.8s ease-in-out infinite;
+  }
+
+  .dot.done { background: var(--accent); }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  .section-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  .actions-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+
+  .char-count {
+    font-size: 11px;
+    color: var(--subtle);
+    text-align: right;
+    margin-top: 4px;
+  }
+
+  .token-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .copied-toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--accent);
+    color: #0c0d0f;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.2s;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  .copied-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .highlight-section {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .toggle-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .toggle-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.12s;
+    user-select: none;
+  }
+
+  .toggle-chip.active {
+    background: #1a2e28;
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .error-msg {
+    color: var(--danger);
+    font-size: 12px;
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">AI Agent Tool</div>
+  <h1>Replit <span>Prompt</span> Generator</h1>
+  <p class="subtitle">Drop your rough idea. Claude thinks it through and writes a precise Replit Agent prompt — so the agent builds exactly what you mean.</p>
+</header>
+
+<div class="panel">
+  <div class="panel-label">Your idea</div>
+  <textarea id="idea" rows="5" placeholder="e.g. I want a SaaS app where users can upload a CSV of leads and it automatically sends personalized cold emails using AI. Should have a dashboard showing open rates."></textarea>
+  <div class="char-count" id="charCount">0 / 2000</div>
+</div>
+
+<div class="panel">
+  <div class="panel-label">Project settings</div>
+  <div class="grid3" style="margin-bottom:14px">
+    <div>
+      <div class="field-label">App type</div>
+      <select id="appType">
+        <option value="fullstack web app">Full-stack web app</option>
+        <option value="frontend only">Frontend only</option>
+        <option value="backend API">Backend API</option>
+        <option value="mobile-friendly PWA">Mobile PWA</option>
+        <option value="dashboard">Dashboard</option>
+        <option value="AI-powered tool">AI-powered tool</option>
+        <option value="SaaS product">SaaS product</option>
+        <option value="landing page">Landing page</option>
+        <option value="browser extension">Browser extension</option>
+      </select>
+    </div>
+    <div>
+      <div class="field-label">Tech stack</div>
+      <select id="stack">
+        <option value="React + Node.js">React + Node.js</option>
+        <option value="Next.js">Next.js</option>
+        <option value="React + FastAPI (Python)">React + FastAPI</option>
+        <option value="Vue + Express">Vue + Express</option>
+        <option value="plain HTML/CSS/JS">HTML/CSS/JS</option>
+        <option value="Python Flask">Python Flask</option>
+        <option value="Let Claude decide">Let Claude decide</option>
+      </select>
+    </div>
+    <div>
+      <div class="field-label">Complexity</div>
+      <select id="complexity">
+        <option value="MVP prototype">MVP prototype</option>
+        <option value="polished v1">Polished v1</option>
+        <option value="production-ready">Production-ready</option>
+        <option value="quick demo">Quick demo</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="field-label">Must-have features (select all that apply)</div>
+  <div class="toggle-row" id="featureChips">
+    <div class="toggle-chip" data-val="user authentication">Auth / login</div>
+    <div class="toggle-chip" data-val="database">Database</div>
+    <div class="toggle-chip" data-val="AI/LLM integration">AI integration</div>
+    <div class="toggle-chip" data-val="file upload">File upload</div>
+    <div class="toggle-chip" data-val="email sending">Email sending</div>
+    <div class="toggle-chip" data-val="payments (Stripe)">Payments</div>
+    <div class="toggle-chip" data-val="REST API">REST API</div>
+    <div class="toggle-chip" data-val="real-time updates">Real-time</div>
+    <div class="toggle-chip" data-val="dashboard/analytics">Dashboard</div>
+    <div class="toggle-chip" data-val="mobile responsive">Mobile responsive</div>
+    <div class="toggle-chip" data-val="dark mode">Dark mode</div>
+    <div class="toggle-chip" data-val="search">Search</div>
+  </div>
+</div>
+
+<div class="panel" id="contextPanel">
+  <div class="panel-label">Context (optional)</div>
+  <div class="grid2">
+    <div>
+      <div class="field-label">Target user</div>
+      <input type="text" id="targetUser" placeholder="e.g. small business owners, students">
+    </div>
+    <div>
+      <div class="field-label">Inspiration / reference</div>
+      <input type="text" id="inspiration" placeholder="e.g. like Notion but for recipes">
+    </div>
+  </div>
+</div>
+
+<button class="btn-primary" id="generateBtn" onclick="generatePrompt()">
+  Generate Replit Prompt →
+</button>
+
+<div style="margin-top: 24px;" id="outputSection" style="display:none">
+  <div class="panel">
+    <div class="output-header">
+      <div class="panel-label" style="margin:0">Generated Replit Agent prompt</div>
+      <div id="statusDot" class="status" style="display:none">
+        <div class="dot thinking" id="dotEl"></div>
+        <span id="statusText">Thinking...</span>
+      </div>
+    </div>
+
+    <div class="output-area" id="outputText">
+      <span class="output-placeholder">Your structured prompt will appear here...</span>
+    </div>
+    <div id="errorMsg" class="error-msg" style="display:none"></div>
+
+    <div class="actions-row" id="actionsRow" style="display:none">
+      <button class="btn-copy" onclick="copyPrompt()">Copy prompt</button>
+      <a href="https://replit.com/new" target="_blank" class="btn-replit">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3V3zm0 10h8v8H3v-8zm10-10h8v8h-8V3zm0 10h8v8h-8v-8z"/></svg>
+        Open Replit Agent
+      </a>
+      <button class="btn-copy" onclick="regenerate()" style="margin-left:auto">Regenerate</button>
+    </div>
+  </div>
+</div>
+
+<div class="copied-toast" id="toast">Copied to clipboard ✓</div>
+
+<script>
+const API_URL = "https://api.anthropic.com/v1/messages";
+let lastPrompt = "";
+
+document.getElementById('idea').addEventListener('input', function() {
+  const len = this.value.length;
+  document.getElementById('charCount').textContent = len + ' / 2000';
+  if (len > 2000) this.value = this.value.slice(0, 2000);
+});
+
+document.querySelectorAll('.toggle-chip').forEach(chip => {
+  chip.addEventListener('click', () => chip.classList.toggle('active'));
+});
+
+function getSelectedFeatures() {
+  return Array.from(document.querySelectorAll('.toggle-chip.active'))
+    .map(c => c.dataset.val);
+}
+
+function buildSystemPrompt() {
+  return `You are an expert software architect and Replit Agent prompt engineer. Your job is to take a user's rough app idea and transform it into a precise, structured, production-quality prompt for Replit Agent.
+
+Replit Agent is an AI that reads a prompt and builds a full working app. The better the prompt, the better the app.
+
+Your output must follow this exact structure:
+
+## Project Overview
+[2-3 sentence description of what the app does and who it's for]
+
+## Tech Stack
+[List the specific technologies: frontend, backend, database, APIs, etc. Be specific with versions where relevant]
+
+## Core Features
+[Numbered list of must-have features with brief descriptions. Include edge cases and UX details]
+
+## Pages / Screens
+[List every page/screen with what it contains and does]
+
+## Data Models
+[Key data entities and their fields. Use simple schema notation]
+
+## API Endpoints (if applicable)
+[Key routes and what they do]
+
+## UI/UX Requirements
+[Design guidelines, component patterns, responsive behavior]
+
+## Environment Variables Needed
+[List of all env vars the agent should set up, with descriptions]
+
+## Success Criteria
+[3-5 specific things that must work for this to be considered done]
+
+Be extremely specific and detailed. Assume Replit Agent has no prior context. Do not write any preamble — start directly with "## Project Overview".`;
+}
+
+async function generatePrompt() {
+  const idea = document.getElementById('idea').value.trim();
+  if (!idea) {
+    document.getElementById('idea').focus();
+    return;
+  }
+
+  const appType = document.getElementById('appType').value;
+  const stack = document.getElementById('stack').value;
+  const complexity = document.getElementById('complexity').value;
+  const features = getSelectedFeatures();
+  const targetUser = document.getElementById('targetUser').value.trim();
+  const inspiration = document.getElementById('inspiration').value.trim();
+
+  let userMessage = `App idea: ${idea}\n\nApp type: ${appType}\nPreferred tech stack: ${stack}\nTarget complexity: ${complexity}`;
+  if (features.length) userMessage += `\nRequired features: ${features.join(', ')}`;
+  if (targetUser) userMessage += `\nTarget user: ${targetUser}`;
+  if (inspiration) userMessage += `\nInspiration/reference: ${inspiration}`;
+
+  document.getElementById('outputSection').style.display = 'block';
+  document.getElementById('generateBtn').disabled = true;
+  document.getElementById('actionsRow').style.display = 'none';
+  document.getElementById('errorMsg').style.display = 'none';
+  document.getElementById('statusDot').style.display = 'flex';
+  document.getElementById('dotEl').className = 'dot thinking';
+  document.getElementById('statusText').textContent = 'Thinking...';
+  document.getElementById('outputText').innerHTML = '';
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: buildSystemPrompt(),
+        messages: [{ role: 'user', content: userMessage }]
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok || data.error) {
+      throw new Error(data.error?.message || 'API error');
+    }
+
+    const text = data.content?.map(b => b.text || '').join('') || '';
+    lastPrompt = text;
+
+    // Render with simple markdown-like formatting
+    document.getElementById('outputText').innerHTML = formatOutput(text);
+    document.getElementById('statusDot').style.display = 'none';
+    document.getElementById('actionsRow').style.display = 'flex';
+
+  } catch (err) {
+    document.getElementById('statusDot').style.display = 'none';
+    document.getElementById('errorMsg').textContent = 'Error: ' + err.message;
+    document.getElementById('errorMsg').style.display = 'block';
+    document.getElementById('outputText').innerHTML = '<span class="output-placeholder">Generation failed. Check console for details.</span>';
+  }
+
+  document.getElementById('generateBtn').disabled = false;
+}
+
+function formatOutput(text) {
+  return text
+    .replace(/^## (.+)$/gm, '<span class="highlight-section">## $1</span>')
+    .replace(/\n/g, '<br>');
+}
+
+function copyPrompt() {
+  if (!lastPrompt) return;
+  navigator.clipboard.writeText(lastPrompt).then(() => {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  });
+}
+
+function regenerate() {
+  generatePrompt();
+}
+</script>
+</body>
+</html>
